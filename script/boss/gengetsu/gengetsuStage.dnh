@@ -30,6 +30,7 @@ task TStage() {
     int ID = LoadScriptInThread(path);
 
     while (!_start) yield;
+    StartScript(ID);
     NotifyEvent(GetAreaCommonData(AREA_STAGE, "SCRIPT_BG", 0), EV_STAGE_START, 0);
 
     Stage_SetIntroText("???", "Time's Up");
@@ -38,7 +39,6 @@ task TStage() {
     string dialoguePath = dir ~ "dialogueIntro.dnh";
     StartDialogueScript(dialoguePath);
 
-    StartScript(ID);
     StartBGM(6, 60, 0);
 
     while (!IsCloseScript(ID) && GetPlayerState() != STATE_END) yield;

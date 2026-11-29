@@ -33,6 +33,7 @@ task TPlural() {
     ObjEnemyBossScene_Add(_objScene, 0, dir ~ "spell18.dnh");
 
     ObjEnemyBossScene_LoadInThread(_objScene);
+    wait(330);
     ObjEnemyBossScene_Regist(_objScene);
 
     while (!Obj_IsDeleted(_objScene)) yield;
