@@ -89,7 +89,7 @@ task TBombShield(int obj_) {
 }
 
 task TRage() {
-    while (ObjEnemyBossScene_GetInfo(_objScene, INFO_TIMERF) > 600) yield; //10 seconds
+    while (ObjEnemyBossScene_GetInfo(_objScene, INFO_TIMERF) > 420) yield; //7 seconds
     if (!Boss_Alive(_objBoss)) return;
 
     int way = 32;
