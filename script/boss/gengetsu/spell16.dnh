@@ -109,9 +109,9 @@ task TKeiki() {
     float y = Boss_Y(_objBoss);
     int way = 14;
     int stack = 8;
-    float rad = 22;
-    float speed = 6;
-    float accel = 0.05;
+    float rad = 20;
+    float speed = 4;
+    float accel = 0.04;
     int waitTime = 30;
 
     for (int i = 0; i < stack; i++) {
