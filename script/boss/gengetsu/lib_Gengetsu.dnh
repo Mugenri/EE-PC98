@@ -9,6 +9,8 @@ int _shader;
 int _sObject;
 bool _isInvuln = false;
 
+int _mugetsu;
+
 function<void> Gengetsu_Init(int objBoss_) {
     _sObject = InitSprite2D(0, 0, 256, 256, IMG_GENGETSU_SHADER, RP_STG_BOSS);
     ObjSprite2D_SetDestCenter(_sObject);
@@ -108,4 +110,55 @@ task TRage() {
         }
         wait(60 / shotPerSecond);
     }
+}
+
+task TMugetsu_Init() {
+    _mugetsu = InitSprite2D(448, 0, 512, 64, IMG_STG_MUGETSU, RP_STG_BOSS);
+    ObjSprite2D_SetDestCenter(_mugetsu);
+}
+
+task TMugetsu_In(float x_, float y_) {
+    int frame = 0;
+    int frameRate = 4;
+    int frames = 6;
+    int x = 448;
+
+    ObjRender_SetPosition(_mugetsu, x_, y_, 1);
+    for (int i = 0; i <= frameRate * frames; i++) {
+        int temp = frame / frameRate * 64;
+        ObjSprite2D_SetSourceRect(_mugetsu, x - temp, 0, x + 64 - temp, 64);
+        frame++;
+        ObjSprite2D_SetDestCenter(_mugetsu);
+        yield;
+    }
+}
+
+task TMugetsu_Out() {
+    int frame = 0;
+    int frameRate = 4;
+    int frames = 6;
+    int x = 64;
+
+    for (int i = 0; i <= frameRate * frames; i++) {
+        int temp = frame / frameRate * 64;
+        ObjSprite2D_SetSourceRect(_mugetsu, x + temp, 0, x + 64 + temp, 64);
+        frame++;
+        ObjSprite2D_SetDestCenter(_mugetsu);
+        yield;
+    }
+}
+
+task TMugetsu_Charge() {
+    CallSFX(SND_CHARGE1);
+    for (int i = 0; i < 60; i++) {
+        if (i % 8 < 4) {
+            ObjSprite2D_SetSourceRect(_mugetsu, 0, 0, 64, 64);
+        } else {
+            ObjSprite2D_SetSourceRect(_mugetsu, 64, 0, 128, 64);
+        }
+        ObjSprite2D_SetDestCenter(_mugetsu);
+        yield;
+    }
+    ObjSprite2D_SetSourceRect(_mugetsu, 64, 0, 128, 64);
+    ObjSprite2D_SetDestCenter(_mugetsu);
 }
