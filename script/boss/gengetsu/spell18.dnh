@@ -6,6 +6,7 @@
 #include "./lib_Gengetsu.dnh"
 
 int _objBoss;
+int _gTimer;
 int _count = -180;
 int _loopTime = 1000;
 float _life = 7000;
@@ -38,6 +39,7 @@ _spellID = 17;
 task TInitialize() {
     Gengetsu_Init(_objBoss);
     if (GetGameMode() == GAME_SPELL) Gengetsu_Move(_objBoss, MID_X, 80, 30);
+    Gengetsu_Move(_objBoss, MID_X, 80, 30);
     wait(30);
     TIntro();
     wait(150);
@@ -52,6 +54,7 @@ task TFinalize() {
         Animation_Special(_objBoss, false);
         Gengetsu_Move(_objBoss, MID_X, 60, 60);
     }
+    SetAreaCommonData(AREA_STAGE, "GengetsuTimer", _gTimer + 120);
     Boss_Finalize(_objBoss);
 }
 
@@ -264,11 +267,11 @@ task TIntro() {
 
 task TFloat() {
     //up down floaty
-    int count = 0;
+    _gTimer = GetAreaCommonData(AREA_STAGE, "GengetsuTimer", 0);
     loop {
         if (!Boss_Alive(_objBoss) && GetGameMode() == GAME_SPELL) return;
-        ObjMove_SetY(_objBoss, 80 + 8 * sin(count));
-        count++;
+        ObjMove_SetY(_objBoss, 80 + 8 * sin(_gTimer));
+        _gTimer++;
         yield;
     }
 }
