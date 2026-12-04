@@ -39,6 +39,7 @@ const string IMG_PORTRAIT_GENGETSU  = DIR_IMG ~ "character/gengetsu/gengetsuPort
 const string IMG_STG_TSURUBAMI      = DIR_IMG ~ "character/tsurubami/tsuruSTG.png";
 const string IMG_STG_GENGETSU       = DIR_IMG ~ "character/gengetsu/gengetsuSTG.png";
 const string IMG_GENGETSU_SHADER    = DIR_IMG ~ "character/gengetsu/gengetsuShader.png";
+const string IMG_STG_MUGETSU        = DIR_IMG ~ "character/gengetsu/mugetsuSTG.png";
 //Boss Shot Images
 const string IMG_SHOT_TSURUBAMI     = DIR_IMG ~ "character/tsurubami/tsuruShot.png";
 //Backgrounds
