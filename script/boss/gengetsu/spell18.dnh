@@ -66,7 +66,7 @@ task TMain() {
             ObjEnemy_SetIntersectionCircleToShot(_objBoss, ObjMove_GetX(_objBoss) - 36, ObjMove_GetY(_objBoss) - 8, _intersectionShot / 2);
             ObjEnemy_SetIntersectionCircleToShot(_objBoss, ObjMove_GetX(_objBoss) + 36, ObjMove_GetY(_objBoss) - 8, _intersectionShot / 2);
         }
-        _life = ObjEnemyBossScene_GetInfo(_objScene, INFO_ACTIVE_STEP_TOTAL_LIFE);
+        _life = ObjEnemyBossScene_GetInfo(_objScene, INFO_CURRENT_LIFE);
         yield;
     }
 }

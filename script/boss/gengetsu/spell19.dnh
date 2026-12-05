@@ -128,7 +128,7 @@ task TYellow() {
     int waitMin = 12;
     int waitMax = 17;
     int waitTime = waitMax;
-    float life = ObjEnemyBossScene_GetInfo(_objScene, INFO_ACTIVE_STEP_TOTAL_LIFE);
+    float life = ObjEnemyBossScene_GetInfo(_objScene, INFO_CURRENT_LIFE);
 
     while (Boss_Alive(_objBoss)) {
         int shot = CreateShotUA2(MID_X + rand(-12, 12), Boss_Y(_objBoss) + rand(0, 16), rand(0, 1.3), 90 + 90 * dir, decel, 0.2, 0, color+BALL_SS, 0, color+SPAWN_E+SIZE_8, color+CANCEL_BURST1);
@@ -145,7 +145,7 @@ task TYellow() {
         if (life < 600) {
             waitTime = 2;
         }
-        life = ObjEnemyBossScene_GetInfo(_objScene, INFO_ACTIVE_STEP_TOTAL_LIFE);
+        life = ObjEnemyBossScene_GetInfo(_objScene, INFO_CURRENT_LIFE);
         wait(waitTime);
     }
 }

@@ -61,7 +61,7 @@ task TMain() {
 }
 
 task TRing() {
-    while (ObjEnemyBossScene_GetInfo(_objScene, INFO_ACTIVE_STEP_TOTAL_LIFE) > 2250) yield;
+    while (ObjEnemyBossScene_GetInfo(_objScene, INFO_CURRENT_LIFE) > 2250) yield;
 
     TChargeAnim();
     CallSFX(SND_CHARGE1);
