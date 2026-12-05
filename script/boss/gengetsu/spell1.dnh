@@ -53,7 +53,7 @@ task TInitialize() {
 
 task TFinalize() {
     while (Boss_Alive(_objBoss)) yield;
-    Gengetsu_Move(_objBoss, MID_X, 60, 60); //TODO for final spell check if not game main
+    Gengetsu_Move(_objBoss, MID_X, 60, 60);
     Animation_Charge(_objBoss, false);
     Boss_Finalize(_objBoss);
 }
