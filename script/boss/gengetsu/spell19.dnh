@@ -1,0 +1,340 @@
+#TouhouDanmakufu[Single]
+#ScriptVersion[3]
+#Title["Spell 19"]
+#System["./../../system/System.dnh"]
+
+#include "./lib_Gengetsu.dnh"
+
+int _objBoss;
+int _objMugetsu;
+int _gTimer;
+int _count = -30;
+int _loopTime = 600;
+_spellID = 18;
+
+@Event {
+    alternative (GetEventType())
+    case (EV_REQUEST_LIFE) {
+        SetScriptResult(7000);
+    }
+    case (EV_REQUEST_TIMER) {
+        SetScriptResult(60 + absolute(_count / 60));
+    }
+}
+
+@Initialize {
+    Boss_Init(false);
+    _objBoss = Boss_Create(BOSS_ID_GENGETSU);
+    if (GetGameMode() == GAME_MAIN) {
+        _count = -450;
+        Animation_Special(_objBoss, true);
+    }
+    TInitialize();
+    TFinalize();
+    TMain();
+}
+
+@MainLoop {
+    Boss_Update(_objBoss);
+    _count++;
+    yield;
+}
+
+task TInitialize() {
+    Gengetsu_Init(_objBoss);
+    TMugetsu_Init();
+    if (GetGameMode() == GAME_SPELL) {
+        Gengetsu_Move(_objBoss, MID_X, 80, 30);
+        wait(30);
+        Animation_Special(_objBoss, true);
+        TFloat();
+    } else {
+        TFloat();
+        wait(30);
+    }
+    Boss_SetVulnerable(_objBoss, true);
+    TRage();
+    TSpell();
+}
+
+task TFinalize() {
+    while (Boss_Alive(_objBoss)) yield;
+    if (GetGameMode() == GAME_SPELL) {
+        Animation_Special(_objBoss, false);
+        Gengetsu_Move(_objBoss, MID_X, 60, 60);
+    }
+    SetAreaCommonData(AREA_STAGE, "GengetsuTimer", _gTimer + 120);
+    Boss_Finalize(_objBoss);
+}
+
+task TMain() {
+    while (_count < -30) yield;
+    while (Boss_Alive(_objBoss)) {
+        if (!_isInvuln) Boss_SetIntersection(_objBoss, _intersectionShot, 0);
+        yield;
+    }
+}
+
+//shots
+//mugetsu sparkle cross circles
+//gengetsu falling yellow
+//heart lines
+//mugetsu needle lanes
+//lasers maybe
+
+task TSpell() {
+    //skip if spellprac
+    if (GetGameMode() == GAME_MAIN) { //TODO CHANGE
+        TIntroSequence();
+        wait(285);
+    }
+    
+    TMugetsu();
+
+    //gengetsu charge
+    TChargeAnim1();
+    CallSFX(SND_CHARGE1);
+    wait(45);
+    THearts();
+    wait(60);
+    TYellow();
+}
+
+task THearts() { //pdh jellybeans
+    int way = 2;
+    int stack = 4;
+    float rad = 36;
+    float speed = 5;
+    float arc = 22.5;
+    int waitTime = 20;
+
+    while (Boss_Alive(_objBoss)) {
+        float x = Boss_X(_objBoss);
+        float y = Boss_Y(_objBoss);
+        float angle = 90 - arc * (way / 2) + arc / 2;
+        for (int i = 0; i < way; i++) {
+            
+            for (int j = 0; j < stack; j++) {
+                CreateShotUA1(x + rad * cos(angle), y + rad * sin(angle), speed - j, angle, SHOT_PINK+RING_S, 0, SHOT_PINK+SPAWN_S+SIZE_16, SHOT_PINK+CANCEL_BURST2);
+            }
+            angle += arc;
+        }
+        CallSFX(SND_SHOT1);
+        wait(waitTime);
+        way = min(way + 2, 16);
+        stack = max(stack - 1, 1);
+        waitTime = max(waitTime - 2, 4);
+    }
+}
+
+task TYellow() {
+
+    int dir = 1;
+    int color = SHOT_YELLOW;
+    float minSpeed = 1.8;
+    float maxSpeed = 2.2;
+    float decel = -0.024;
+    int waitMin = 10;
+    int waitMax = 15;
+    int waitTime = waitMax;
+    float life = ObjEnemyBossScene_GetInfo(_objScene, INFO_ACTIVE_STEP_TOTAL_LIFE);
+
+    while (Boss_Alive(_objBoss)) {
+        int shot = CreateShotUA2(MID_X + rand(-12, 12), Boss_Y(_objBoss), rand(0, 1.3), 90 + 90 * dir, decel, 0.2, 0, color+BALL_SS, 0, color+SPAWN_E+SIZE_8, color+CANCEL_BURST1);
+        ObjMove_AddPatternA1(shot, 80, rand(minSpeed, maxSpeed), 90);
+        loop (3) {
+            shot = CreateShotUA2(MID_X + rand(-12, 12), Boss_Y(_objBoss), rand(1.4, 3), 90 + 90 * dir, decel, 0.2, 0, SHOT_ORANGE+BALL_SS, 0, SHOT_ORANGE+SPAWN_E+SIZE_8, SHOT_ORANGE+CANCEL_BURST1);
+            ObjMove_AddPatternA1(shot, 80, rand(minSpeed, maxSpeed + 1), 90);
+        }
+        dir *= -1;
+        if (life < 3500) {
+            color = SHOT_RED_INV;
+            waitTime = waitMin;
+        }
+        life = ObjEnemyBossScene_GetInfo(_objScene, INFO_ACTIVE_STEP_TOTAL_LIFE);
+        wait(waitTime);
+    }
+}
+
+task TMugetsu() {
+    int dir = 1;
+    int pattern = 0;
+    while (Boss_Alive(_objBoss)) {
+        //get random position
+        float xPos = MID_X + rand(64, 144) * dir;
+        float yPos = rand(72, MID_Y - 48);
+
+        TMugetsu_In(xPos, yPos);
+        wait(30);
+        if (Boss_Alive(_objBoss)) {
+            TChargeAnim2(xPos, yPos);
+            TMugetsu_Charge();
+            wait(45);
+        }   
+        if (Boss_Alive(_objBoss)) {
+            alternative (pattern % 3)
+            case (0) TPattern1(xPos, yPos);
+            case (1) TPattern2(xPos, yPos);
+            case (2) TPattern3(xPos, yPos);
+            wait(45);
+        }
+        TMugetsu_Out();
+        wait(30);
+        if (!Boss_Alive(_objBoss)) return;
+
+        pattern++;
+        dir *= -1;
+    }
+
+    task TPattern1(float x_, float y_) { //sparkle cross
+        if (!Boss_Alive(_objBoss)) return;
+        int way = 32;
+        float speed = 2;
+        float speedMin = 1.6;
+        float speedMax = 2.0;
+        float angleT1 = rand(0, 360);
+        float angleT2 = rand(0, 360);
+        float arc = 85;
+        float decel = -0.05;
+        int freezeTime = 70;
+
+        for (int i = 0; i < way; i++) {
+            int shot = CreateShotUA2(x_, y_, speedMin, angleT1, decel, 0.2, 0, SHOT_YELLOW+SPARKLE, 0, SHOT_YELLOW+SPAWN_S+SIZE_16, SHOT_YELLOW+CANCEL_SPARKLE);
+            ObjMove_AddPatternA2(shot, 20 + freezeTime, speedMin, angleT1 + arc, decel, 0.2, 0);
+            ObjMove_AddPatternA1(shot, 20 + freezeTime * 1.7, speedMin, NO_CHANGE);
+            shot = CreateShotUA2(x_, y_, speedMin, angleT1, decel, 0.2, 0, SHOT_YELLOW+SPARKLE, 0, SHOT_YELLOW+SPAWN_S+SIZE_16, SHOT_YELLOW+CANCEL_SPARKLE);
+            ObjMove_AddPatternA2(shot, 20 + freezeTime, speedMin, angleT1 - arc, decel, 0.2, 0);
+            ObjMove_AddPatternA1(shot, 20 + freezeTime * 1.7, speedMin, NO_CHANGE);
+            shot = CreateShotUA2(x_, y_, speedMax, angleT2, decel, 0.2, 0, SHOT_YELLOW+SPARKLE, 0, SHOT_YELLOW+SPAWN_S+SIZE_16, SHOT_YELLOW+CANCEL_SPARKLE);
+            ObjMove_AddPatternA2(shot, freezeTime, speedMin + 0.2, angleT2 + arc, decel, 0.2, 0);
+            ObjMove_AddPatternA1(shot, freezeTime * 1.7, speedMin + 0.2, NO_CHANGE);
+            shot = CreateShotUA2(x_, y_, speedMax, angleT2, decel, 0.2, 0, SHOT_YELLOW+SPARKLE, 0, SHOT_YELLOW+SPAWN_S+SIZE_16, SHOT_YELLOW+CANCEL_SPARKLE);
+            ObjMove_AddPatternA2(shot, freezeTime, speedMin + 0.2, angleT2 - arc, decel, 0.2, 0);
+            ObjMove_AddPatternA1(shot, freezeTime * 1.7, speedMin + 0.2, NO_CHANGE);
+            angleT1 += 360 / way;
+            angleT2 += 360 / way;
+        }
+        CallSFX(SND_SHOT2);
+    }
+
+    task TPattern2(float x_, float y_) { //needle wave
+        if (!Boss_Alive(_objBoss)) return;
+        int way = 6;
+        int stack = 12;
+        float speedMin = 0.9;
+        float speedMax = 5;
+        float angleT = dottheta(x_, y_, GetPlayerX(), GetPlayerY());
+        float arc = 8;
+        int waitTime = 10;
+
+        for (int i = way - 1; i >= 0; i--) {
+            if (!Boss_Alive(_objBoss)) return;
+            for (int j = 0; j < stack; j++) {
+                CreateShotUA1(x_, y_, Interpolate_Linear(speedMin, speedMax, j / as_float(stack - 1)), angleT + 1.2 + i * arc, SHOT_BLUE+NEEDLES, 0, SHOT_BLUE+SPAWN_S+SIZE_16, SHOT_BLUE+CANCEL_BURST2);
+                CreateShotUA1(x_, y_, Interpolate_Linear(speedMin, speedMax, j / as_float(stack - 1)), angleT - 1.2 - i * arc, SHOT_BLUE+NEEDLES, 0, SHOT_BLUE+SPAWN_S+SIZE_16, SHOT_BLUE+CANCEL_BURST2);
+            }
+            CallSFX(SND_SHOT2);
+            wait(waitTime);
+        }
+    }
+
+    task TPattern3(float x_, float y_) { //pellet circle
+        if (!Boss_Alive(_objBoss)) return;
+        int way = 8;
+        int stack = 32;
+        int speedMin = 3.5;
+        int speedMax = 8;
+        float angleT = rand(0, 360);
+        int waitTime = 2;
+
+        for (int i = 0; i < stack; i++) {
+            if (!Boss_Alive(_objBoss)) return;
+            for (int j = 0; j < way; j++) {
+                CreateShotUA1(x_, y_, Interpolate_Accelerate(speedMin, speedMax, i / as_float(stack - 1)), angleT, SHOT_WHITE+PELLET, 0, SHOT_WHITE+CANCEL_BURST1);
+                angleT += 360 / way;
+            }
+            angleT += 360 / stack;
+            CallSFX(SND_SHOT2);
+            wait(waitTime);
+        }
+    }
+    
+}
+
+task TChargeAnim1() {
+    Primitive_ContractPolygon2D(_objBoss, 0, 368, 0, 45, 32, COLOR_WHITE, false, RP_STG_EFF_MID);
+    wait(2);
+    Particle_ContractRing(_objBoss, 0, 368, 135, 45, 16, COLOR_WHITE);
+    Particle_ContractRing(_objBoss, 0, 368, -135, 45, 16, COLOR_WHITE);
+    wait(2);
+    Particle_ContractRing(_objBoss, 0, 368, 135, 45, 16, COLOR_PINK);
+    Particle_ContractRing(_objBoss, 0, 368, -135, 45, 16, COLOR_PINK);
+    wait(2);
+    Particle_ContractRing(_objBoss, 0, 368, 135, 45, 16, COLOR_PURPLE_L);
+    Particle_ContractRing(_objBoss, 0, 368, -135, 45, 16, COLOR_PURPLE_L);
+    wait(2);
+    Particle_ContractRing(_objBoss, 0, 368, 135, 45, 16, COLOR_WHITE);
+    Particle_ContractRing(_objBoss, 0, 368, -135, 45, 16, COLOR_WHITE);
+    wait(2);
+    Particle_ContractRing(_objBoss, 0, 368, 135, 45, 16, COLOR_PINK);
+    Particle_ContractRing(_objBoss, 0, 368, -135, 45, 16, COLOR_PINK);
+    wait(2);
+    Particle_ContractRing(_objBoss, 0, 368, 135, 45, 16, COLOR_PURPLE_L);
+    Particle_ContractRing(_objBoss, 0, 368, -135, 45, 16, COLOR_PURPLE_L);
+}
+
+task TChargeAnim2(float x_, float y_) {
+    Primitive_ContractPolygon2D(x_, y_, 0, 200, 0, 32, 32, COLOR_WHITE, false, RP_STG_EFF_MID);
+    wait(2);
+    Particle_ContractRing(x_, y_, 0, 200, 90, 32, 16, COLOR_PINK);
+    Particle_ContractRing(x_, y_, 0, 200, -90, 32, 16, COLOR_PINK);
+    wait(2);
+    Particle_ContractRing(x_, y_, 0, 200, 90, 32, 16, COLOR_RED_L);
+    Particle_ContractRing(x_, y_, 0, 200, -90, 32, 16, COLOR_RED_L);
+    wait(2);
+    Particle_ContractRing(x_, y_, 0, 200, 90, 32, 16, COLOR_RED_L);
+    Particle_ContractRing(x_, y_, 0, 200, -90, 32, 16, COLOR_RED_L);
+}
+
+task TFloat() {
+    //up down floaty
+    _gTimer = GetAreaCommonData(AREA_STAGE, "GengetsuTimer", 0);
+    loop {
+        if (!Boss_Alive(_objBoss) && GetGameMode() == GAME_SPELL) return;
+        ObjMove_SetY(_objBoss, 80 + 8 * sin(_gTimer));
+        _gTimer++;
+        yield;
+    }
+}
+
+task TIntroSequence() {
+    //gengetsu charge
+    TChargeAnim1();
+    CallSFX(SND_CHARGE1);
+    wait(60);
+
+    //mugetsu pop up
+    TMugetsu_In(MID_X, MID_Y);
+    wait(30);
+    int text1 = InitSprite2D(0, 64, 96, 96, IMG_STG_MUGETSU, RP_STG_EFF_MAX);
+    ObjRender_SetPosition(text1, MID_X + 16, MID_Y - 48, 1);
+    wait(60);
+
+    //gengetsu text
+    int text2 = InitSprite2D(0, 96, 144, 128, IMG_STG_MUGETSU, RP_STG_EFF_MAX);
+    ObjRender_SetPosition(text2, MID_X - 126 - 16, 80, 1);
+    wait(60);
+    Obj_Delete(text1);
+
+    wait(15);
+    TMugetsu_Out();
+    wait(30);
+
+    Obj_Delete(text2);
+    wait(60);
+    //315 frames, wait 30 less (285)
+    int text3 = InitSprite2D(96, 64, 128, 96, IMG_STG_MUGETSU, RP_STG_EFF_MAX);
+    ObjRender_SetPosition(text3, MID_X - 24 - 16, 80, 1);
+    wait(60);
+    Obj_Delete(text3);
+}

@@ -38,7 +38,8 @@ function<string[]> Load_GetTextureStage(int stageIndex_) {
             IMG_STG_GENGETSU,
             IMG_GENGETSU_SHADER,
             IMG_BG_GENGETSU,
-            IMG_BG_GENGETSU_EFF
+            IMG_BG_GENGETSU_EFF,
+            IMG_STG_MUGETSU
         ];
     }
 
