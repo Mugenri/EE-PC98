@@ -162,3 +162,117 @@ task TMugetsu_Charge() {
     ObjSprite2D_SetSourceRect(_mugetsu, 64, 0, 128, 64);
     ObjSprite2D_SetDestCenter(_mugetsu);
 }
+
+function<int> CreateCross(float x_, float y_, int sustain_, delay_, int priority_) { //yumemi cross bullet
+    int controller = CreateShotA1(x_, y_, 0, 0, SHOT_WHITE+PELLET, 0);
+    ObjShot_SetDeleteFrame(controller, sustain_ + delay_);
+
+    ObjShot_SetSpellResist(controller, true);
+    ObjShot_SetAutoDelete(controller, false);
+    Obj_SetValueI(controller, SHOT_CANCEL, false);
+    Obj_SetVisible(controller, false);
+    ObjShot_SetIntersectionEnable(controller, false);
+
+    int[] arms = [];
+
+    int UVX = 608;
+    int UVY = 896;
+    loop (4) {
+        int arm = InitPrim2D(PRIMITIVE_TRIANGLESTRIP, 6, IMG_SYSTEM_SHOT, priority_);
+        ObjPrim_SetVertexUVT(arm, 0, UVX, UVY);
+        ObjPrim_SetVertexUVT(arm, 1, UVX, UVY + 32);
+        ObjPrim_SetVertexUVT(arm, 2, UVX + 1, UVY);
+        ObjPrim_SetVertexUVT(arm, 3, UVX + 1, UVY + 32);
+        ObjPrim_SetVertexUVT(arm, 4, UVX + 8, UVY);
+        ObjPrim_SetVertexUVT(arm, 5, UVX + 8, UVY + 32);
+        Obj_SetVisible(arm, false);
+        arms ~= [arm];
+    }
+
+    int core = InitSprite2D(UVX - 32, UVY, UVX, UVY + 32, IMG_SYSTEM_SHOT, priority_);
+    ObjRender_SetPosition(core, x_, y_, 1);
+    ObjSprite2D_SetDestCenter(core);
+    Obj_SetVisible(core, false);
+
+    int hex = InitSprite2D(UVX - 32, UVY + 32, UVX, UVY + 64, IMG_SYSTEM_SHOT, priority_);
+    ObjRender_SetPosition(hex, x_, y_, 1);
+    ObjSprite2D_SetDestCenter(hex);
+
+    async {
+        wait(delay_);
+
+        if (!Obj_IsDeleted(controller)) {
+            Obj_SetVisible(core, true);
+            for each (arm in arms) Obj_SetVisible(arm, true);
+        }
+    
+        float armLen = 8;
+        float armMax = 32;
+        //sustain
+        while (armLen < armMax) {
+            if (Obj_IsDeleted(controller)) break;
+            UpdatePosition(armLen);
+            armLen += 4;
+            yield;
+        }
+        while (!Obj_IsDeleted(controller)) {
+            UpdatePosition(armMax);
+            yield;
+        }
+        while (armLen > 8) {
+            UpdatePosition(armLen);
+            armLen -= 4;
+            yield;
+        }
+        for each (arm in arms) {
+            Obj_Delete(arm);
+        }
+        Obj_Delete(core);
+        Obj_Delete(hex);
+
+        function<void> UpdatePosition(float armLen_) {
+            float xMod = 1;
+            float yMod = 1;
+            float mult = 1.75;
+            int arm = arms[0];
+            ObjPrim_SetVertexPosition(arm, 0, 0, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 1, 0, 32, 1);
+            ObjPrim_SetVertexPosition(arm, 2, 1 + armLen_, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 3, 1 + armLen_, 32, 1);
+            ObjPrim_SetVertexPosition(arm, 4, 8 + armLen_, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 5, 8 + armLen_, 32, 1);
+            ObjRender_SetPosition(arm, x_, y_ - 16, 1);
+            arm = arms[1];
+            ObjPrim_SetVertexPosition(arm, 0, 0, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 1, 32, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 2, 0, -1 - armLen_, 1);
+            ObjPrim_SetVertexPosition(arm, 3, 32, -1 - armLen_, 1);
+            ObjPrim_SetVertexPosition(arm, 4, 0, -8 - armLen_, 1);
+            ObjPrim_SetVertexPosition(arm, 5, 32, -8 - armLen_, 1);
+            ObjRender_SetPosition(arm, x_ - 16, y_, 1);
+            arm = arms[2];
+            ObjPrim_SetVertexPosition(arm, 0, 0, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 1, 0, -32, 1);
+            ObjPrim_SetVertexPosition(arm, 2, -1 - armLen_, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 3, -1 - armLen_, -32, 1);
+            ObjPrim_SetVertexPosition(arm, 4, -8 - armLen_, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 5, -8 - armLen_, -32, 1);
+            ObjRender_SetPosition(arm, x_, y_ + 16, 1);
+            arm = arms[3];
+            ObjPrim_SetVertexPosition(arm, 0, 0, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 1, -32, 0, 1);
+            ObjPrim_SetVertexPosition(arm, 2, 0, 1 + armLen_ * mult, 1);
+            ObjPrim_SetVertexPosition(arm, 3, -32, 1 + armLen_ * mult, 1);
+            ObjPrim_SetVertexPosition(arm, 4, 0, 8 + armLen_ * mult, 1);
+            ObjPrim_SetVertexPosition(arm, 5, -32, 8 + armLen_ * mult, 1);
+            ObjRender_SetPosition(arm, x_ + 16, y_, 1);
+            ObjRender_SetPosition(core, x_, y_, 1);
+
+            SetShotIntersectionLine(x_ - armLen_ - 6, y_, x_ + armLen_ + 6, y_, 28);
+            SetShotIntersectionLine(x_, y_ - armLen - 6, x_, y_ + armLen_ * mult + 6, 28);
+        }
+    }
+
+    return controller;
+
+}
