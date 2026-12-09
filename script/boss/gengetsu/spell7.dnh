@@ -1,0 +1,186 @@
+#TouhouDanmakufu[Single]
+#ScriptVersion[3]
+#Title["Spell 7"]
+#System["./../../system/System.dnh"]
+
+#include "./lib_Gengetsu.dnh"
+
+int _objBoss;
+int _count = -90;
+int _loopTime = 90;
+_spellID = 6;
+
+@Event {
+    alternative (GetEventType())
+    case (EV_REQUEST_LIFE) {
+        SetScriptResult(4000);
+    }
+    case (EV_REQUEST_TIMER) {
+        SetScriptResult(40 + absolute(_count / 60));
+    }
+}
+
+@Initialize {
+    Boss_Init(false);
+    _objBoss = Boss_Create(BOSS_ID_GENGETSU);
+    TInitialize();
+    TFinalize();
+    TMain();
+}
+
+@MainLoop {
+    Boss_Update(_objBoss);
+    _count++;
+    yield;
+}
+
+task TInitialize() {
+    Gengetsu_Init(_objBoss);
+    if (GetGameMode() == GAME_SPELL) Gengetsu_Move(_objBoss, MID_X, 90, 30);
+    wait(30);
+    Boss_SetVulnerable(_objBoss, true);
+    TRage();
+    TSpell();
+}
+
+task TFinalize() {
+    while (Boss_Alive(_objBoss)) yield;
+    Gengetsu_Move(_objBoss, MID_X, 60, 60);
+    Animation_Charge(_objBoss, false);
+    Boss_Finalize(_objBoss);
+}
+
+task TMain() {
+    while (_count < -30) yield;
+    while (Boss_Alive(_objBoss)) {
+        if (!_isInvuln) Boss_SetIntersection(_objBoss, _intersectionShot, 0);
+        if (_count % _loopTime == 0 && _count >= 0) {
+            async {
+                TCross();
+            }
+        }
+        yield;
+    }
+}
+
+task TSpell() {
+    //imperishable shooting
+    CallSFX(SND_CHARGE1);
+    TWarningAnim();
+    wait(60);
+
+    int pattern = 0;
+    int arcs = 20;
+    int stack = 12;
+    int way = arcs * stack;
+    float speed = 5;
+    float angleT = rand(0, 360);
+    float decel = -0.4;
+    float accel = 0.03;
+    float maxSpeed = 200;
+    int frames = 110;
+    int chargeTime = 45;
+    int delayTime = 60;
+    int waitTime = 290 - chargeTime - delayTime;
+    
+    while (Boss_Alive(_objBoss)) {
+        TChargeAnim();
+        Animation_Charge(_objBoss, true);
+        CallSFX(SND_CHARGE1);
+        wait(chargeTime);
+        if (!Boss_Alive(_objBoss)) return;
+        float x = Boss_X(_objBoss);
+        float y = Boss_Y(_objBoss);
+        for (int i = 0; i < way / stack; i++) {
+            for (int j = 0; j < stack; j++) {
+                int color = SHOT_BLUE + j % 2 * 4; 
+                int shot = CreateShotUA2(x, y, 11.5, angleT, decel, 0, 0, color+PILL_S, 0, SHOT_WHITE+CANCEL_BURST1);
+                ObjRender_SetAngleZ(shot, angleT + 90);
+                ObjShot_SetFixedAngle(shot, true);
+                ObjShot_SetAutoDelete(shot, false);
+                ObjShot_SetDeleteFrame(shot, frames * 3);
+                float curveProgression = Interpolate_Linear(0, 2 - 2 / stack, j / as_float(stack - 1));
+                float xPos = Interpolate_Linear(0, 1, curveProgression);
+
+                if (xPos > 1) xPos = 2 - xPos;
+
+                alternative (pattern % 4)
+                case (0) { //straights
+                    ObjMove_AddPatternA2(shot, 30, 0, NO_CHANGE, accel * xPos, maxSpeed, NO_CHANGE);
+                }
+                case (1) { //swirlies
+                    float arc = 210;
+                    ObjMove_AddPatternA2(shot, 30, 0, angleT - (arc / 2) + j * arc / stack, accel * xPos, maxSpeed, NO_CHANGE);
+                }
+                case (2) { //flippies
+                    ObjMove_AddPatternA2(shot, 30, 0, angleT + 180 * j, accel * xPos, maxSpeed, NO_CHANGE);
+                }
+                case (3) { //inward
+                    ObjMove_AddPatternA2(shot, 30, 0, -angleT, accel * xPos, maxSpeed, NO_CHANGE);
+                }
+                ObjMove_AddPatternA2(shot, 30 + frames, 0, NO_CHANGE, -accel * xPos, -maxSpeed, NO_CHANGE); //reverse
+                ObjMove_AddPatternA2(shot, 30 + frames * 2, 0, NO_CHANGE, 0, 0, 0); //stop
+                ObjMove_AddPatternA2(shot, 45 + frames * 2, speed, angleT + 30, NO_CHANGE, NO_CHANGE, NO_CHANGE); //go
+                angleT += 360 / way;
+            }
+        }
+        CallSFX(SND_SHOT1);
+        async {
+            wait(30);
+            if (!Boss_Alive(_objBoss)) return;
+            CallSFX(SND_SHOT2);
+            wait(frames);
+            if (!Boss_Alive(_objBoss)) return;
+            CallSFX(SND_SHOT2);
+            wait(15 + frames);
+            if (!Boss_Alive(_objBoss)) return;
+            CallSFX(SND_SHOT1);
+        }
+        pattern++;
+        angleT = rand(0, 360);
+        wait(delayTime);
+        if (!Boss_Alive(_objBoss)) return;
+        Animation_Charge(_objBoss, false);
+        Gengetsu_MoveRandom(_objBoss, 90, 16, 90, 60);
+        wait(waitTime);
+    }
+}
+
+task TCross() {
+    CallSFX(SND_CHARGE1);
+    float x = GetPlayerX();
+    float y = GetPlayerY();
+    Particle_ContractRing(x, y, 0, 64, 90, 60, 8, COLOR_RED_D);
+    int cross = CreateCross(x, y, 120, 80, RP_STG_LASER1);
+    wait(80);
+    if (!Obj_IsDeleted(cross)) CallSFX(SND_LASER1);
+}
+
+task TChargeAnim() {
+    Primitive_ContractPolygon2D(_objBoss, 0, 368, 0, 45, 32, COLOR_WHITE, false, RP_STG_EFF_MID);
+    wait(2);
+    Particle_ContractRing(_objBoss, 0, 368, 135, 45, 16, COLOR_WHITE);
+    Particle_ContractRing(_objBoss, 0, 368, -135, 45, 16, COLOR_WHITE);
+    wait(2);
+    Particle_ContractRing(_objBoss, 0, 368, 135, 45, 16, COLOR_INDIGO_L);
+    Particle_ContractRing(_objBoss, 0, 368, -135, 45, 16, COLOR_INDIGO_L);
+    wait(2);
+    Particle_ContractRing(_objBoss, 0, 368, 135, 45, 16, COLOR_BLUE);
+    Particle_ContractRing(_objBoss, 0, 368, -135, 45, 16, COLOR_BLUE);
+}
+
+task TWarningAnim() {
+    Primitive_ContractPolygon2D(_objPlayer, 0, 368, 0, 45, 32, COLOR_WHITE, false, RP_STG_EFF_MID);
+    wait(2);
+    Particle_ContractRing(_objPlayer, 0, 368, 135, 45, 16, COLOR_RED_L);
+    wait(2);
+    Particle_ContractRing(_objPlayer, 0, 368, -135, 45, 16, COLOR_RED_L);
+    wait(2);
+    Particle_ContractRing(_objPlayer, 0, 368, 135, 45, 16, COLOR_RED);
+    wait(2);
+    Particle_ContractRing(_objPlayer, 0, 368, -135, 45, 16, COLOR_RED);
+    wait(2);
+    Particle_ContractRing(_objPlayer, 0, 368, 135, 45, 16, COLOR_RED_D);
+    wait(2);
+    Particle_ContractRing(_objPlayer, 0, 368, -135, 45, 16, COLOR_RED_D);
+}

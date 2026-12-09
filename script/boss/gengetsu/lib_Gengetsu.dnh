@@ -163,7 +163,7 @@ task TMugetsu_Charge() {
     ObjSprite2D_SetDestCenter(_mugetsu);
 }
 
-function<int> CreateCross(float x_, float y_, int sustain_, delay_, int priority_) { //yumemi cross bullet
+function<int> CreateCross(int x_, int y_, int sustain_, delay_, int priority_) { //yumemi cross bullet
     int controller = CreateShotA1(x_, y_, 0, 0, SHOT_WHITE+PELLET, 0);
     ObjShot_SetDeleteFrame(controller, sustain_ + delay_);
 
@@ -206,8 +206,8 @@ function<int> CreateCross(float x_, float y_, int sustain_, delay_, int priority
             for each (arm in arms) Obj_SetVisible(arm, true);
         }
     
-        float armLen = 8;
-        float armMax = 32;
+        int armLen = 8;
+        int armMax = 32;
         //sustain
         while (armLen < armMax) {
             if (Obj_IsDeleted(controller)) break;
