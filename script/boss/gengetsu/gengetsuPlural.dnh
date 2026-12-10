@@ -23,6 +23,7 @@ task TPlural() {
     ObjEnemyBossScene_Add(_objScene, 0, dir ~ "spell4.dnh");
     ObjEnemyBossScene_Add(_objScene, 0, dir ~ "spell5.dnh");
     ObjEnemyBossScene_Add(_objScene, 0, dir ~ "spell6.dnh");
+    ObjEnemyBossScene_Add(_objScene, 0, dir ~ "spell7.dnh");
     ObjEnemyBossScene_Add(_objScene, 0, dir ~ "spell8.dnh");
     ObjEnemyBossScene_Add(_objScene, 0, dir ~ "spell9.dnh");
     ObjEnemyBossScene_Add(_objScene, 0, dir ~ "spell10.dnh");
