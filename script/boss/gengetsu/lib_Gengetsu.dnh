@@ -199,7 +199,9 @@ function<int> CreateCross(int x_, int y_, int sustain_, delay_, int priority_) {
     ObjSprite2D_SetDestCenter(hex);
 
     async {
-        wait(delay_);
+        loop (delay_) {
+            if (Obj_IsDeleted(controller)) break;
+        }
 
         if (!Obj_IsDeleted(controller)) {
             Obj_SetVisible(core, true);
