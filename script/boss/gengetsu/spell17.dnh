@@ -76,16 +76,16 @@ task TLasers(int dir_) {
     int flip = dir_;
     float xPos = Boss_X(_objBoss);
     float yPos = Boss_Y(_objBoss) + 3;
-    int way = 24; //0 index
-    int stack = 6;
+    int way = 26; //0 index
+    int stack = 5;
     float speed1 = 6.5;
-    float speed2 = 2;
-    float speedMax = 0.5;
-    float arc = 150;
+    float speed2 = 2.1;
+    float speedMax = 0.4;
+    float arc = 130;
     float angleT = GetAngleToPlayer(_objBoss) - (arc / way * way / 2) * dir_;
-    float aInc = 4;
-    int len = 100;
-    int moveTime = len / speed1 + 10;
+    float aInc = 3;
+    int len = 125;
+    int moveTime = len / speed1 + 5;
     int waitTime = 2;
 
     for (int i = 0; i <= way; i++) {
@@ -105,8 +105,8 @@ task TLasers(int dir_) {
         wait(waitTime);
     }
     if (!Boss_Alive(_objBoss)) return;
-    Animation_Charge(_objBoss, false);
     wait(30);
+    Animation_Charge(_objBoss, false);
     if (!Boss_Alive(_objBoss)) return;
     Gengetsu_MoveRandom(_objBoss, 64, 16, 60);
 
@@ -139,10 +139,10 @@ task TCage(int dir_) { //189f
     int x = Boss_X(_objBoss);
     int y = Boss_Y(_objBoss);
     int way = 6;
-    int stack = 72;
+    int stack = 80;
     float speed = 5.2;
     float angleT = rand(0, 360);
-    float arc = 0.09;
+    float arc = 0.2;
     int delay = 30;
     float wVel = 4;
     
