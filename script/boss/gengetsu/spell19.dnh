@@ -46,6 +46,7 @@ task TInitialize() {
         Animation_Special(_objBoss, true);
         TFloat();
     } else {
+        Animation_Special(_objBoss, true);
         TFloat();
         wait(30);
     }
