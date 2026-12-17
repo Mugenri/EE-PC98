@@ -6,7 +6,7 @@
 #include "./lib_Gengetsu.dnh"
 
 int _objBoss;
-int _count = -270;
+int _count = -30;
 int _loopTime = 450;
 int _gTimer;
 float _life;
@@ -45,14 +45,20 @@ task TInitialize() {
         Animation_Special(_objBoss, true);
         TFloat();
     } else {
+        Animation_Special(_objBoss, true);
         TFloat();
         wait(30);
     }
     yield;
-    TChargeAnim1();
-    wait(180);
-    CallSFX(SND_CHARGE2);
-    wait(30);
+    if (GetGameMode() == GAME_MAIN) {
+        _count = -270;
+        TIntroSequence();
+        TChargeAnim1();
+        wait(180);
+        CallSFX(SND_CHARGE2);
+        wait(30);
+    }
+    CallSFX(SND_TRANSITION);
     TSpellCircle(1);
     TSpellCircle(-1);
     wait(30);
@@ -102,7 +108,7 @@ task TSpell() {
 
         int dir1 = 1;
         int stack1 = 8;
-        float speed1 = 2.4;
+        float speed1 = 3;
         float angleT1 = 0;
         float arc1 = 12.8;
         int shotTime1 = 4;
@@ -186,6 +192,7 @@ task TSpell() {
             }
 
             if (_life < thresholdShot4 && _count % shotTime4 == 0) {
+                CallSFX(SND_CHARGE1);
                 float angleT = rand(0, 360);
                 for (int i = 0; i < way4; i++) {
                     CreateStraightLaserUA1(MID_X + rad4 * cos(angleT), 80 + rad4 * sin(angleT), angleT, 550, sustain4, COLOR_RED_L, delay4);
@@ -396,4 +403,11 @@ task TSpellCircle(int dir_) {
         yield;
     }
     Obj_Delete(hex);
+}
+
+task TIntroSequence() {
+    int text1 = InitSprite2D(352, 64, 480, 96, IMG_STG_GENGETSU, RP_STG_EFF_MAX);
+    ObjRender_SetPosition(text1, MID_X - 64, 80 + 40, 1);
+    wait(180);
+    Obj_Delete(text1);
 }
