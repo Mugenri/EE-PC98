@@ -46,7 +46,57 @@ function<void> Dialogue() {
         //-----------------------------
         alternative (line)
         case (0) {
-
+            Dialogue_SetPortrait(playerCutin, 4);
+            Dialogue_SetPortrait(bossCutin, 8);
+            Dialogue_SetText(true, "Ow ow ow owwww.../Are all humans just.../just LIKE THIS?!");
         }
+        case (1) {
+            Dialogue_SetPortrait(playerCutin, 4);
+            Dialogue_SetText(false, "I imagine this means our/debts are settled then?");
+        }
+        case (2) {
+            Dialogue_SetPortrait(bossCutin, 7);
+            Dialogue_SetText(true, "NO?! You broke into our home/uninvited and beat me up!!/How is that fair?!");
+        }
+        case (3) {
+            Dialogue_SetPortrait(playerCutin, 1);
+            Dialogue_SetText(false, "You want to keep going?");
+        }
+        case (4) {
+            Dialogue_SetPortrait(bossCutin, 7);
+            Dialogue_SetText(true, "...                /...please don't.");
+        }
+        case (5) {
+            Dialogue_SetPortrait(playerCutin, 3);
+            Dialogue_SetText(false, "Excellent! As I said, I'll be/leaving now. I don't believe/we'll be meeting again.");
+        }
+        case (6) {
+            Dialogue_SetPortrait(bossCutin, 8);
+            Dialogue_SetText(true, "Why...          /Why do all this when you/could have just asked?");
+        }
+        case (7) {
+            Dialogue_SetPortrait(playerCutin, 2);
+            Dialogue_SetText(false, "Other dream worlds are far/too busy and secured for what/I had in mind.");
+        }
+        case (8) {
+            Dialogue_SetPortrait(bossCutin, 7);
+            Dialogue_SetText(true, "I know!! Why do you think/we're so open?!");
+        }
+        case (9) {
+            Dialogue_SetPortrait(playerCutin, 0);
+            Dialogue_SetText(false, "...               /Surely you wouldn't have/agreed to this, no?");
+        }
+        case (10) {
+            Dialogue_SetPortrait(bossCutin, 8);
+            Dialogue_SetText(true, "Well, if you bothered ASKING/us, then we might have!!/We're really nice actually!!");
+        }
+        case (11) {
+            Dialogue_SetPortrait(playerCutin, 9);
+            Dialogue_SetText(false, "Oh...");
+        }
+        others {
+            return true;
+        }
+        return false;
     }
 }

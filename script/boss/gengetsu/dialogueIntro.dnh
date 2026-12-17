@@ -28,7 +28,7 @@ task TMain() {
 function<void> Dialogue() {
     //create player/enemy portraits and text fields
     int playerCutin = Dialogue_CreatePortrait(BOSS_ID_TSURUBAMI, false);
-    int bossCutin = Dialogue_CreatePortrait(BOSS_ID_TSURUBAMI, true);
+    int bossCutin = Dialogue_CreatePortrait(BOSS_ID_GENGETSU, true);
 
     //dialogue line position
     int line = 0;
@@ -46,7 +46,7 @@ function<void> Dialogue() {
         //-----------------------------
         alternative (line)
         case (0) {
-            Dialogue_SetPortrait(playerCutin, 0);
+            Dialogue_SetPortrait(playerCutin, 5);
             Dialogue_SetPortrait(bossCutin, 0);
             Dialogue_SetText(true, "Found you~");
         }
@@ -54,57 +54,57 @@ function<void> Dialogue() {
             Dialogue_BossTitle("Angel of Phantasm/G e n g e t s u");
         }
         case (2) {
-            Dialogue_SetPortrait(playerCutin, 0);
+            Dialogue_SetPortrait(playerCutin, 2);
             Dialogue_SetText(false, "Ah, only you?");
         }
         case (3) {
-            Dialogue_SetPortrait(bossCutin, 0);
-            Dialogue_SetText(true, "I don't let my sister talk to/strange humans.");
+            Dialogue_SetPortrait(bossCutin, 1);
+            Dialogue_SetText(true, "I don't let my sister talk to/strange humans anymore.");
         }
         case (4) {
-            Dialogue_SetPortrait(playerCutin, 0);
+            Dialogue_SetPortrait(playerCutin, 9);
             Dialogue_SetText(false, "I'm not thaaat strange~");
         }
         case (5) {
-            Dialogue_SetPortrait(bossCutin, 0);
+            Dialogue_SetPortrait(bossCutin, 4);
             Dialogue_SetText(true, "You've been meddling in our/world, despite us making it/clear you're not welcome.");
         }
         case (6) {
-            Dialogue_SetPortrait(playerCutin, 0);
+            Dialogue_SetPortrait(playerCutin, 2);
             Dialogue_SetText(false, "I've just wrapped up my/business here.");
         }
         case (7) {
-            Dialogue_SetPortrait(playerCutin, 0);
+            Dialogue_SetPortrait(playerCutin, 3);
             Dialogue_SetText(false, "So rest assured, I won't be/bothering you lot any longer.");
         }
         case (8) {
-            Dialogue_SetPortrait(bossCutin, 0);
+            Dialogue_SetPortrait(bossCutin, 2);
             Dialogue_SetText(true, "Oh no, that just won't do...");
         }
         case (9) {
-            Dialogue_SetPortrait(bossCutin, 0);
+            Dialogue_SetPortrait(bossCutin, 3);
             Dialogue_SetText(true, "I've no intention of letting/you walk away unpunished/after barging in so rudely~");
         }
         case (10) {
-            Dialogue_SetPortrait(playerCutin, 0);
+            Dialogue_SetPortrait(playerCutin, 10);
             Dialogue_SetText(false, "I see.../Does that make you the/problem child?");
         }
         case (11) {
-            Dialogue_SetPortrait(bossCutin, 0);
+            Dialogue_SetPortrait(bossCutin, 5);
             Dialogue_SetText(true, "Child? Don't underestimate/me, I'm a full-fledged adult!");
         }
         case (12) {
-            Dialogue_SetPortrait(playerCutin, 0);
+            Dialogue_SetPortrait(playerCutin, 2);
             Dialogue_SetText(false, "Hmm.../Very well./Shall we dance, then?");
         }
         case (13) {
             Dialogue_SetPortrait(bossCutin, 0);
-            Dialogue_SetText(true, "With glee~/Now...");
+            Dialogue_SetText(true, "With glee~              /Now...");
         }
         case (14) {
             StartBGM(6, 60, 0);
-            Dialogue_SetPortrait(bossCutin, 0);
-            Dialogue_SetText(true, "Fall into despair and suffer/my nightmares from the land/of fantasy!");
+            Dialogue_SetPortrait(bossCutin, 6);
+            Dialogue_SetText(true, "Despair, and suffer my/nightmares from the land of/fantasy!");
         }
         others {
             return true;
