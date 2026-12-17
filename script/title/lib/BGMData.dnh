@@ -113,7 +113,7 @@ was entirely on a whim. I'd originally planned to just upload[r]
 the song as another video of mine, but some part of me wanted[r]
 to finally close out the story of Misremembered Memories as I[r]
 had always intended to. Would it really be a Len'en fangame[r]
-without a major content update 3 years after release?";
+without a major content update 4 years after release?";
     }
     others { //default
         name = "Track number " ~ IntToString(bgmID_ + 1);
