@@ -119,8 +119,9 @@ task TLasers(int dir_) {
         float y = ObjMove_GetY(laser);
         float rad = 0;
         for (int i = 0; i < stack; i++) {
-            CreateShotUA1(x + rad * cos(angle_), y + rad * sin(angle_), speed2 + rand(0, speedMax), angle_ + rand(i * -aInc, i * aInc), SHOT_WHITE+PILL_S, 0, SHOT_WHITE+SPAWN_S+SIZE_8, SHOT_WHITE+CANCEL_BURST1);
+            CreateShotUA1(x + rad * cos(angle_), y + rad * sin(angle_), speed2 + rand(0, speedMax), angle_ + i * aInc * dir_, SHOT_WHITE+PILL_S, 0, SHOT_WHITE+SPAWN_S+SIZE_8, SHOT_WHITE+CANCEL_BURST1);
             rad += len / (stack - 1);
+            dir_ *= -1;
         }
         CallSFX(SND_SHOT2);
         Obj_Delete(laser);

@@ -102,6 +102,7 @@ task TRing() {
         float yPos = Boss_Y(_objBoss);
         int shot = CreateShotUA2(xPos, yPos, 0.5, angle_, accel, speed, 0, SHOT_PINK+HEART_L, 0, SHOT_PINK+SPAWN_E+SIZE_32, SHOT_PINK+CANCEL_32);
         ObjShot_SetSpellResist(shot, true);
+        Obj_SetRenderPriorityI(shot, RP_STG_SHOT + 1);
         CallSFX(SND_SHOT3);
 
         async {

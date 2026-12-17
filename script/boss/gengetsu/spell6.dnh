@@ -90,15 +90,15 @@ task TPattern1() {
     for (int i = 0; i < 4; i++) {
         float x = 48 * cos(angle + i * 90 + 45);
         float y = 48 * sin(angle + i * 90 + 45);
-        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 20, angle + i * 90 + 135, arc, 1, SHOT_WHITE);
-        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 20, angle + i * 90 + 135, arc, -1, SHOT_WHITE);
+        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 160, angle + i * 90 + 135, arc, 1, SHOT_WHITE);
+        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 160, angle + i * 90 + 135, arc, -1, SHOT_WHITE);
     }
 }
 
 task TPattern2() {
     float angle = rand(0, 360);
-    float initAngle = 30;
-    float arc = 45;
+    float initAngle = 0;
+    float arc = 25;
     for (int i = 0; i < 4; i++) {
         THeart(MID_X, MID_Y - 48, initAngle, angle + i * 90, arc, 1, SHOT_WHITE);
         THeart(MID_X, MID_Y - 48, initAngle, angle + i * 90, arc, -1, SHOT_WHITE);
@@ -109,8 +109,8 @@ task TPattern2() {
     for (int i = 0; i < 4; i++) {
         float x = 48 * cos(angle + i * 90 + 45);
         float y = 48 * sin(angle + i * 90 + 45);
-        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 20, angle + i * 90 + 135, arc, 1, SHOT_BLUE);
-        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 20, angle + i * 90 + 135, arc, -1, SHOT_BLUE);
+        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 25, angle + i * 90 + 135, arc, 1, SHOT_BLUE);
+        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 25, angle + i * 90 + 135, arc, -1, SHOT_BLUE);
     }
     angle += 45;
     wait(35);
@@ -119,8 +119,8 @@ task TPattern2() {
     for (int i = 0; i < 4; i++) {
         float x = 48 * cos(angle + i * 90 + 45);
         float y = 48 * sin(angle + i * 90 + 45);
-        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 45, angle + i * 90 + 135, arc, 1, SHOT_PURPLE);
-        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 45, angle + i * 90 + 135, arc, -1, SHOT_PURPLE);
+        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 160, angle + i * 90 + 135, arc, 1, SHOT_PURPLE);
+        THeart(MID_X + x, MID_Y - 48 + y, initAngle + 160, angle + i * 90 + 135, arc, -1, SHOT_PURPLE);
     }
 }
 
@@ -134,7 +134,7 @@ task THeart(float x_, float y_, float angle_, float rot_, float arc_, int dir_, 
     float arc = arc_ * dir_;
     float way = 18;
     int delay = 60;
-    float stack = 3;
+    float stack = 2;
     int waitTime = 2;
     assert(way % stack == 0, "dumbass");
 
