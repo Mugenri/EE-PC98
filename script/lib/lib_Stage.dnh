@@ -206,7 +206,7 @@ function<void> Stage_EndScreen(int stageBonus_) { //end of stage score screen
     //SCORE VARIABLES ----------------------------------
     float grazeBonus = min(GetGraze(), 9999) * 50;
     float lifeBonus = GetPlayerLife() * 10000;
-    float pointCount = min(GetPoint(), 999);
+    float pointCount = min(GetPoint(), 9999);
     int missCount = GetAreaCommonData(AREA_STAGE, "Player_Miss", 0);
     int bombCount = GetAreaCommonData(AREA_STAGE, "Player_Bomb", 0);
     float noMissBonus = 5000000;

@@ -564,7 +564,7 @@ task TPointItem() {
 
         //Digits
         int point = GetPoint();
-        point = min(point, 999);
+        point = min(point, 9999);
         //length of digit
         int numLength = GetDigitLength(point);
         int[] numList = DigitToArray(point, min(numLength, maxCount));
