@@ -315,7 +315,7 @@ task TSpell() {
                 float yPos = rand(-32, 32);
                 int graphic = rand_int(0, 1) == 0 ? SHOT_BLUE+BALL_S : SHOT_BLUE+PELLET;
                 int cancel = graphic == SHOT_BLUE+BALL_S ? CANCEL_FADE : CANCEL_BURST1;
-                for (int i = 0; i < way; i++) {
+                for (int i = 0; i < 32; i++) {
                     CreateShotUA1(Boss_X(_objBoss) + xPos, Boss_Y(_objBoss) + yPos, 6, angleT, graphic, 0, SHOT_BLUE+SPAWN_S+SIZE_16, SHOT_BLUE+cancel);
                     angleT += 360 / 32;
                 }

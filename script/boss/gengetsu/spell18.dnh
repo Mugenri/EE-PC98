@@ -39,7 +39,6 @@ _spellID = 17;
 task TInitialize() {
     Gengetsu_Init(_objBoss);
     if (GetGameMode() == GAME_SPELL) Gengetsu_Move(_objBoss, MID_X, 80, 30);
-    Gengetsu_Move(_objBoss, MID_X, 80, 30);
     wait(30);
     TIntro();
     wait(150);
@@ -217,6 +216,7 @@ task TIntro() {
     //intro animation
     yield;
     CallSFX(SND_CHARGE1);
+    Animation_Charge(_objBoss, true);
     float x = Boss_X(_objBoss);
     float y = Boss_Y(_objBoss);
     int frames = 120;
@@ -238,6 +238,7 @@ task TIntro() {
     
     CallSFX(SND_SHOT1);
     CallSFX(SND_LASER1);
+    Animation_Charge(_objBoss, false);
     Animation_Special(_objBoss, true);
     TFloat();
 
