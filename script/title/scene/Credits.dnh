@@ -14,7 +14,6 @@ bool exit = false;
     SetSkipModeKey(KEY_LCONTROL);
     _creditsList = InitParticleList(IMG_EFFECT_PARTICLE, RP_UI_TEXT, [0, 0, 16, 16]); //needs to render over everything
     ParticleListShader(_creditsList, 16 / 512, 16 / 512);
-    TBackground();
     TCredits();
 }
 
@@ -40,7 +39,7 @@ task TExit() {
     CloseScript(GetOwnScriptID());
 }
 
-task TBackground() {
+task TCredits() {
     StartBGM(5, 150, 120);
     ScreenBlackout(0, 120, 240, COLOR_BLACK);
 
@@ -48,8 +47,8 @@ task TBackground() {
     int staffRoll = InitSprite2D(0, 0, 512, 400, IMG_END_STAFFROLL, RP_UI_IMG);
     int fadeTop = InitSprite2D(0, 0, 640, 128, IMG_END_EFFECT, RP_UI_IMG);
     int fadeBottom = InitSprite2D(0, 0, 640, 128, IMG_END_EFFECT, RP_UI_IMG);
-    int borderL = InitSprite2D(0, 3328, 208, 3728, IMG_END_STAFFROLL, RP_UI_IMG);
-    int borderR = InitSprite2D(208, 3328, 416, 3728, IMG_END_STAFFROLL, RP_UI_IMG);
+    int borderL = InitSprite2D(0, 3472, 208, 3872, IMG_END_STAFFROLL, RP_UI_IMG);
+    int borderR = InitSprite2D(208, 3472, 416, 3872, IMG_END_STAFFROLL, RP_UI_IMG);
     ObjRender_SetPosition(staffRoll, 64, 0, 1);
     ObjRender_SetPosition(borderL, 0, 0, 1);
     ObjRender_SetPosition(borderR, 442, 0, 1);
@@ -105,8 +104,8 @@ task TBackground() {
 
     async {
         loop {
-            int scrollAmt = max(0, min(_count / 2 - 180, 2928));
-            if (scrollAmt >= 2928) exitFlag = true;
+            int scrollAmt = max(0, min(_count / 2 - 180, 3072));
+            if (scrollAmt >= 3072) exitFlag = true;
             ObjPrim_SetVertexUVT(staffRoll, 0, 0, 0 + scrollAmt);
             ObjPrim_SetVertexUVT(staffRoll, 1, 512, 0 + scrollAmt);
             ObjPrim_SetVertexUVT(staffRoll, 2, 0, 400 + scrollAmt);
@@ -165,9 +164,4 @@ task TBackground() {
                 yield;
             }
         }
-}
-
-task TCredits() {
-    //create objects, display credits
-    //probably wait for intro animation or something
 }
