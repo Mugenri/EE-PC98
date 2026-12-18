@@ -72,6 +72,12 @@ task TFinalize() {
     else Obj_SetVisible(_objBoss, false);
     Animation_Charge(_objBoss, false);
     if (Boss_IsSpellCaptured()) AddScore(30_000_000);
+    if (GetGameMode() == GAME_MAIN) { //explosion timer
+        async {
+            wait(40);
+            Transition_ChangeBG(3, 0);
+        }
+    }
     Boss_Finalize(_objBoss);
 }
 
