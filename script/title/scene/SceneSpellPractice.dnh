@@ -461,8 +461,8 @@ function<int[]> SceneSpellPractice(int[] selectedDefault_, bool autoSelect_) {
         bool isUnlock = false;
         alternative (subIndex_)
         case (MENU_STAGE) { //first attack in the given stage has been seen by any player in main game mode on any available difficulty
-            for (int playerType = PLAYER_YABUSAME; playerType <= PLAYER_TSUBAKURA; playerType++) {
-                for (int spellID = 0; spellID < numDiff_; spellID++) {
+            for (int playerType = PLAYER_YABUSAME; playerType <= PLAYER_TSURUBAMI; playerType++) {
+                for (int spellID = 0; spellID <= numDiff_; spellID++) {
                     if (Spell_GetHistory(GAME_MAIN, playerType, ID_, spellID)[0] > 0) isUnlock = true;
                 }
             }
