@@ -18,7 +18,9 @@ function<int[]> SceneSpellPractice(int[] selectedDefault_, bool autoSelect_) {
     int selectedPlayer = returnData[0];
     int selectedDiff = returnData[1];
     //arrays of info for each submenu
-    int[] selectMax = [2, GetSpellIndexListSize(returnData[2], length(GetDifficultyList(selectedDefault_[2])))]; //number of items in menu
+    int temp = 1;
+    if ((CD_GetGameClearFlag(PLAYER_TSUBAKURA, D_EASYEX) || CD_GetGameClearFlag(PLAYER_TSUBAKURA, D_EXTRA) || CD_GetGameClearFlag(PLAYER_TSUBAKURA, D_ABEX)) || DEBUG_MODE) temp = 2;
+    int[] selectMax = [temp, GetSpellIndexListSize(returnData[2], length(GetDifficultyList(selectedDefault_[2])))]; //number of items in menu
     int[] indexListSize = [7, 4]; //max number of items on screen (0 indexed)
     int[] indexListTop = [0, 0]; //index at top of list
 
